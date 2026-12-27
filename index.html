@@ -41,7 +41,7 @@ function bitir(n){const h=S.hedefler[n],b=gun();let p=S.gunler[b]=='d'?10:20;if(
  if(S.gunler[b]!='d'){S.gunler[b]='d';if(seri()%7==0&&S.freeze<3)S.freeze++}
  if(++S.sayac%5==0)S.iksir++;bitis=0;kaydet();ciz();alert('Başardın! +'+p+' XP 🎉')}
 const hafta=(g=0)=>{const d=new Date();const p=ekle(gun(),-((d.getDay()+6)%7)-7*g);return [...Array(7)].map((_,i)=>ekle(p,i))};
-const top=a=>a.reduce((t,d)=>t+(S.xp[d]||0),0);
+const topla=a=>a.reduce((t,d)=>t+(S.xp[d]||0),0);
 const V={
 bugun(){const l=sira(),x=l[0],yapildi=S.gunler[gun()]=='d';
  let o=`<div class="alev">🔥<b>${seri()}</b>günlük seri</div>`;
@@ -53,11 +53,11 @@ seri(){const b=new Date(),y=b.getFullYear(),a=b.getMonth(),bos=(new Date(y,a,1).
  for(let i=1;i<=son;i++){const d=gun(new Date(y,a,i,12));c+=`<i class="${S.gunler[d]||''}">${S.gunler[d]=='f'?'❄️':i}</i>`}
  return `<h1>${b.toLocaleDateString('tr-TR',{month:'long',year:'numeric'})}</h1><div class="k cal">${c}</div><div class="k">❄️ ${S.freeze} freeze hakkın var. Gelmediğin gün kendiliğinden kullanılır. Her 7 günlük seride 1 tane kazanırsın (en çok 3).</div>`},
 lig(){const h=hafta(),n=h.indexOf(gun())+1,gecen=hafta(1);
- const l=[['Sen',top(h),1],['Geçen haftaki sen',top(gecen.slice(0,n))],...[['Mira',12],['Deniz',18],['Atlas',24],['Luna',31]].map(([a,p])=>[a+' (hayali)',p*n])].sort((a,b)=>b[1]-a[1]||(b[2]||0)-(a[2]||0));
+ const l=[['Sen',topla(h),1],['Geçen haftaki sen',topla(gecen.slice(0,n))],...[['Mira',12],['Deniz',18],['Atlas',24],['Luna',31]].map(([a,p])=>[a+' (hayali)',p*n])].sort((a,b)=>b[1]-a[1]||(b[2]||0)-(a[2]||0));
  return '<h1>Mor Lig</h1>'+l.map((r,i)=>`<div class="k r ${r[2]?'ben':''}"><span>${i+1}. ${r[0]}</span><b>${r[1]} XP</b></div>`).join('')},
 hedef(){return '<h1>Hedeflerin</h1>'+S.hedefler.map((h,n)=>`<div class="k"><div class="r"><b>${esc(h.ad)}</b><button class="s" data-a="sil" data-n="${n}">Sil</button></div><p><small>Sıradaki: ${esc(h.adim[h.i%h.adim.length]||'adım ekle')}</small></p><button class="s" data-a="duzen" data-n="${n}">Adımları düzenle</button></div>`).join('')+'<input id="yeni" placeholder="Yeni hedef"><button class="w" data-a="yeni">Hedef ekle</button>'},
 ayar(){return `<h1>Ayarlar</h1><div class="k"><b>Bildirimler</b><p><small>Önce uygulamayı ana ekrana ekle, ikondan aç.</small></p><button data-a="bildirim">Bildirimleri aç</button><textarea id="kod" rows="4" readonly placeholder="Kod burada görünecek"></textarea><button data-a="kopya">Kodu kopyala</button></div><div class="k"><b>Yedek</b><p><small>Ara sıra yedeği Notlar’a yapıştır.</small></p><button data-a="yedek">Yedeği kopyala</button><textarea id="geri" rows="2" placeholder="Yedeği buraya yapıştır"></textarea><button data-a="yukle">Yedeği geri yükle</button></div>`}};
-function ciz(){$('ust').innerHTML=`<span>🔥 ${seri()}</span><span>❄️ ${S.freeze}</span><span>⭐ ${top(Object.keys(S.xp))} XP</span>`;$('m').innerHTML=V[sekme]();
+function ciz(){$('ust').innerHTML=`<span>🔥 ${seri()}</span><span>❄️ ${S.freeze}</span><span>⭐ ${topla(Object.keys(S.xp))} XP</span>`;$('m').innerHTML=V[sekme]();
  $('nav').innerHTML=[['bugun','🎯','Bugün'],['seri','🔥','Seri'],['lig','🏆','Lig'],['hedef','🗺️','Hedefler'],['ayar','⚙️','Ayarlar']].map(([k,i,a])=>`<button data-s="${k}" class="${k==sekme?'on':''}"><span>${i}</span>${a}</button>`).join('')}
 const $=id=>document.getElementById(id);
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
