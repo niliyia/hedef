@@ -1,0 +1,90 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hedef">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1d0b38">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><title>Hedef</title>
+<style>
+:root{--bg:#1d0b38;--card:#32165e;--mor:#7c3aed;--lila:#cdb0ff;--t:#f6f0ff}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:16px/1.45 ui-rounded,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px 110px}
+header{display:flex;justify-content:space-between;font-weight:700;color:var(--lila)}
+h1{font-size:24px;margin:18px 0 10px}p{margin:6px 0}small{color:var(--lila)}
+.k{background:var(--card);border-radius:22px;padding:16px;margin:10px 0}
+.alev{text-align:center;margin:14px 0}.alev b{display:block;font-size:64px;line-height:1.1}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:13px 16px;background:var(--lila);color:var(--bg);box-shadow:0 4px 0 var(--mor);margin:6px 6px 4px 0}
+button.s{padding:7px 11px;background:var(--mor);color:var(--t);box-shadow:none}.w{width:100%}
+input,textarea{font:inherit;width:100%;padding:12px;border-radius:14px;border:2px solid var(--mor);background:var(--bg);color:var(--t);margin:6px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#2a1150;border-top:2px solid var(--card);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+nav button{flex:1;margin:0 2px;padding:6px 0;background:none;color:var(--lila);box-shadow:none;font-size:12px}nav button span{display:block;font-size:22px}nav .on{background:var(--mor);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}.cal i{font-style:normal;padding:7px 0;border-radius:12px}.cal .d{background:var(--mor)}.cal .f{background:#2f6fb8}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}.ben{outline:3px solid var(--lila)}
+</style></head><body><header id="ust"></header><main id="m"></main><nav id="nav"></nav>
+<script>
+const KEY='hedef1';
+const gun=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const ekle=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return gun(d)};
+const varsayilan={xp:{},gunler:{},freeze:2,iksir:1,cift:false,sayac:0,son:gun(),hedefler:[
+{ad:'AI otomasyon kursu',i:0,son:'',adim:['Coursera’yı aç, kaldığın yeri bul','Tek bir video izle','Videodan 3 cümle not al','Bir alıştırmayı dene']},
+{ad:'İngilizce',i:0,son:'',adim:['5 yeni kelime yaz ve sesli oku','10 dakika İngilizce video izle','Gününü 3 İngilizce cümleyle anlat']},
+{ad:'YouTube',i:0,son:'',adim:['3 video fikri yaz','Bir fikrin ilk 5 cümlesini yaz','1 dakikalık deneme kaydı al']},
+{ad:'Para kazanma',i:0,son:'',adim:['Yapabildiğin 5 işi yaz','Birini seç, kime yarayacağını yaz','O işi isteyen 3 örnek ilan bul']}]};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||varsayilan}catch(e){S=varsayilan}
+const kaydet=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){alert('Kaydedilemedi')}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let sekme='bugun',bitis=0;
+function guncelle(){const b=gun();let d=ekle(S.son,1);
+ while(d<b){if(!S.gunler[d]&&S.freeze>0&&S.gunler[ekle(d,-1)]){S.freeze--;S.gunler[d]='f'}d=ekle(d,1)}
+ S.son=ekle(b,-1);kaydet()}
+function seri(){let d=gun(),n=0;if(!S.gunler[d])d=ekle(d,-1);while(S.gunler[d]){if(S.gunler[d]=='d')n++;d=ekle(d,-1)}return n}
+function sira(){return S.hedefler.map((h,n)=>({h,n})).filter(x=>x.h.adim.length).sort((a,b)=>a.h.son.localeCompare(b.h.son))}
+function bitir(n){const h=S.hedefler[n],b=gun();let p=S.gunler[b]=='d'?10:20;if(S.cift){p*=2;S.cift=false}
+ S.xp[b]=(S.xp[b]||0)+p;h.i++;h.son=b+'T'+Date.now();
+ if(S.gunler[b]!='d'){S.gunler[b]='d';if(seri()%7==0&&S.freeze<3)S.freeze++}
+ if(++S.sayac%5==0)S.iksir++;bitis=0;kaydet();ciz();alert('Başardın! +'+p+' XP 🎉')}
+const hafta=(g=0)=>{const d=new Date();const p=ekle(gun(),-((d.getDay()+6)%7)-7*g);return [...Array(7)].map((_,i)=>ekle(p,i))};
+const top=a=>a.reduce((t,d)=>t+(S.xp[d]||0),0);
+const V={
+bugun(){const l=sira(),x=l[0],yapildi=S.gunler[gun()]=='d';
+ let o=`<div class="alev">🔥<b>${seri()}</b>günlük seri</div>`;
+ if(!x)return o+'<div class="k">Hedefler sekmesinden bir hedef ekle.</div>';
+ o+=`<h1>${yapildi?'Bugün tamam. İstersen bonus:':'Bugün sadece bunu yap'}</h1><div class="k"><small>${esc(x.h.ad)}</small><p style="font-size:21px">${esc(x.h.adim[x.h.i%x.h.adim.length])}</p><p id="say"></p><button class="w" data-a="sure">15 dakikayı başlat</button><button class="w" data-a="bitir" data-n="${x.n}">Yaptım</button></div>`;
+ return o+`<p><small>Gerisini düşünme, hedeflerin burada bekliyor.</small></p><button class="s" data-a="iksir">🧪 İksir (${S.iksir}): ${S.cift?'açık, sıradaki XP 2 kat':'sıradaki XP 2 kat'}</button>`},
+seri(){const b=new Date(),y=b.getFullYear(),a=b.getMonth(),bos=(new Date(y,a,1).getDay()+6)%7,son=new Date(y,a+1,0).getDate();
+ let c=['Pt','Sa','Ça','Pe','Cu','Ct','Pz'].map(g=>`<small>${g}</small>`).join('')+'<i></i>'.repeat(bos);
+ for(let i=1;i<=son;i++){const d=gun(new Date(y,a,i,12));c+=`<i class="${S.gunler[d]||''}">${S.gunler[d]=='f'?'❄️':i}</i>`}
+ return `<h1>${b.toLocaleDateString('tr-TR',{month:'long',year:'numeric'})}</h1><div class="k cal">${c}</div><div class="k">❄️ ${S.freeze} freeze hakkın var. Gelmediğin gün kendiliğinden kullanılır. Her 7 günlük seride 1 tane kazanırsın (en çok 3).</div>`},
+lig(){const h=hafta(),n=h.indexOf(gun())+1,gecen=hafta(1);
+ const l=[['Sen',top(h),1],['Geçen haftaki sen',top(gecen.slice(0,n))],...[['Mira',12],['Deniz',18],['Atlas',24],['Luna',31]].map(([a,p])=>[a+' (hayali)',p*n])].sort((a,b)=>b[1]-a[1]||(b[2]||0)-(a[2]||0));
+ return '<h1>Mor Lig</h1>'+l.map((r,i)=>`<div class="k r ${r[2]?'ben':''}"><span>${i+1}. ${r[0]}</span><b>${r[1]} XP</b></div>`).join('')},
+hedef(){return '<h1>Hedeflerin</h1>'+S.hedefler.map((h,n)=>`<div class="k"><div class="r"><b>${esc(h.ad)}</b><button class="s" data-a="sil" data-n="${n}">Sil</button></div><p><small>Sıradaki: ${esc(h.adim[h.i%h.adim.length]||'adım ekle')}</small></p><button class="s" data-a="duzen" data-n="${n}">Adımları düzenle</button></div>`).join('')+'<input id="yeni" placeholder="Yeni hedef"><button class="w" data-a="yeni">Hedef ekle</button>'},
+ayar(){return `<h1>Ayarlar</h1><div class="k"><b>Bildirimler</b><p><small>Önce uygulamayı ana ekrana ekle, ikondan aç.</small></p><button data-a="bildirim">Bildirimleri aç</button><textarea id="kod" rows="4" readonly placeholder="Kod burada görünecek"></textarea><button data-a="kopya">Kodu kopyala</button></div><div class="k"><b>Yedek</b><p><small>Ara sıra yedeği Notlar’a yapıştır.</small></p><button data-a="yedek">Yedeği kopyala</button><textarea id="geri" rows="2" placeholder="Yedeği buraya yapıştır"></textarea><button data-a="yukle">Yedeği geri yükle</button></div>`}};
+function ciz(){$('ust').innerHTML=`<span>🔥 ${seri()}</span><span>❄️ ${S.freeze}</span><span>⭐ ${top(Object.keys(S.xp))} XP</span>`;$('m').innerHTML=V[sekme]();
+ $('nav').innerHTML=[['bugun','🎯','Bugün'],['seri','🔥','Seri'],['lig','🏆','Lig'],['hedef','🗺️','Hedefler'],['ayar','⚙️','Ayarlar']].map(([k,i,a])=>`<button data-s="${k}" class="${k==sekme?'on':''}"><span>${i}</span>${a}</button>`).join('')}
+const $=id=>document.getElementById(id);
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+async function bildirim(){try{if(!('PushManager' in window))return alert('Uygulamayı ana ekrandaki ikondan aç (iOS 16.4 veya üstü).');
+ if(await Notification.requestPermission()!='granted')return alert('İzin verilmedi.');
+ const reg=await navigator.serviceWorker.ready;let k=S.anahtar;
+ if(!k){const p=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);const j=await crypto.subtle.exportKey('jwk',p.privateKey);
+  k={pub:b64(await crypto.subtle.exportKey('raw',p.publicKey)),priv:j.d};const eski=await reg.pushManager.getSubscription();if(eski)await eski.unsubscribe()}
+ const pub=Uint8Array.from(atob(k.pub.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pub});S.anahtar=k;kaydet();
+ $('kod').value=JSON.stringify({sub,...k})}catch(e){alert('Olmadı: '+e.message)}}
+const kopya=t=>navigator.clipboard.writeText(t).then(()=>alert('Kopyalandı'),()=>alert('Kopyalanamadı'));
+document.onclick=e=>{const t=e.target.closest('button');if(!t)return;const {a,n,s}=t.dataset;
+ if(s){sekme=s;return ciz()}
+ if(a=='bitir')return bitir(+n);
+ if(a=='sure'){bitis=Date.now()+9e5;return}
+ if(a=='iksir'){if(!S.cift&&S.iksir>0){S.iksir--;S.cift=true}}
+ if(a=='sil'&&confirm('Bu hedef silinsin mi?'))S.hedefler.splice(n,1);
+ if(a=='duzen'){const h=S.hedefler[n],y=prompt('Adımları ; ile ayır',h.adim.join('; '));if(y)h.adim=y.split(';').map(v=>v.trim()).filter(Boolean)}
+ if(a=='yeni'){const v=$('yeni').value.trim();if(!v)return;S.hedefler.push({ad:v,i:0,son:'',adim:[v+' için en küçük ilk işi yap']})}
+ if(a=='bildirim')return bildirim();
+ if(a=='kopya')return kopya($('kod').value);
+ if(a=='yedek')return kopya(JSON.stringify(S));
+ if(a=='yukle'){try{const y=JSON.parse($('geri').value);if(!y.hedefler||!y.gunler)throw 0;S=y}catch(e){return alert('Yedek okunamadı')}}
+ kaydet();ciz()};
+setInterval(()=>{const el=$('say');if(!el||!bitis)return;const k=Math.max(0,Math.ceil((bitis-Date.now())/1000));el.textContent=k?`⏳ ${Math.floor(k/60)}:${String(k%60).padStart(2,'0')}`:'Süre doldu, harika!'},500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){guncelle();ciz()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+guncelle();ciz();
+</script></body></html>
